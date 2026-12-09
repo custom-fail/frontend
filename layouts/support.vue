@@ -30,7 +30,7 @@
               :to="`/support/${page.slug}`"
               :class="[
                 'm3-state-layer flex items-center h-10 px-3.5 rounded-full text-sm transition-colors',
-                route.params.name === page.slug
+                currentSlug === page.slug
                   ? 'bg-secondary-container text-on-secondary-container font-medium'
                   : 'text-on-surface-variant hover:text-on-surface'
               ]"
@@ -47,7 +47,7 @@
             Documentation
           </NuxtLink>
           <select
-            :value="route.params.name || ''"
+            :value="currentSlug"
             @change="onMobileSelect"
             class="h-9 rounded border border-outline bg-surface-container-lowest px-3 text-xs text-on-surface"
           >
@@ -77,6 +77,11 @@ const router = useRouter()
 const { sections } = useDocs()
 
 const isDocsHome = computed(() => route.path === '/support' || route.path === '/support/')
+const currentSlug = computed(() => {
+  if (route.params.name) return String(route.params.name)
+  const match = route.path.match(/^\/support\/([^/]+)\/?$/)
+  return match ? match[1] : ''
+})
 
 const onMobileSelect = (e) => {
   const val = e.target.value

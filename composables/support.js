@@ -1,3 +1,5 @@
+import { ALL_COMMANDS } from '~/composables/commands'
+
 const rawDocs = import.meta.glob(['../docs/*.md', '../docs/**/*.md'], {
     query: '?raw',
     import: 'default',
@@ -197,6 +199,19 @@ const loadAllDocs = () => {
             toc,
             rawText: body.toLowerCase(),
         }
+    })
+
+    docs.push({
+        slug: 'commands',
+        url: 'commands',
+        title: 'Commands & Context Menus',
+        description: 'Searchable reference of all slash commands, options, default permissions, and context menus.',
+        section: 'Reference',
+        sectionOrder: 4,
+        order: 1,
+        html: '',
+        toc: [],
+        rawText: ALL_COMMANDS.map((c) => `${c.name} ${c.description} ${c.module} ${c.defaultPermission} ${c.args.map((a) => a.name).join(' ')}`).join(' ').toLowerCase(),
     })
 
     docs.sort((a, b) => a.sectionOrder - b.sectionOrder || a.order - b.order || a.title.localeCompare(b.title))

@@ -49,28 +49,12 @@
 
       <div class="flex flex-col gap-2.5">
         <SlashCommandCard
-          v-if="config.top.day"
-          name="top day all"
-          description="Shows top 3 active users for today."
-          v-model="config.enabled_commands.top_day_all"
-        />
-        <SlashCommandCard
-          v-if="config.top.day"
-          name="top day me"
-          description="Shows your personal position on today's leaderboard."
-          v-model="config.enabled_commands.top_day_me"
-        />
-        <SlashCommandCard
-          v-if="config.top.week"
-          name="top week all"
-          description="Shows top 3 active users for this week."
-          v-model="config.enabled_commands.top_week_all"
-        />
-        <SlashCommandCard
-          v-if="config.top.week"
-          name="top week me"
-          description="Shows your personal position on this week's leaderboard."
-          v-model="config.enabled_commands.top_week_me"
+          v-for="cmd in visibleTopCommands"
+          :key="cmd.key"
+          :name="cmd.name"
+          :description="cmd.description"
+          :options="formatCommandOptions(cmd.args)"
+          v-model="config.enabled_commands[cmd.key]"
         />
       </div>
     </M3Card>
@@ -78,11 +62,13 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import M3Card from '~/components/m3/M3Card.vue'
 import M3Switch from '~/components/m3/M3Switch.vue'
 import M3TextField from '~/components/m3/M3TextField.vue'
 import SlashCommandCard from '~/components/discord/SlashCommandCard.vue'
 import { useGuildConfig } from '~/composables/confguration'
+import { getSlashCommandsByModule, formatCommandOptions } from '~/composables/commands'
 
 definePageMeta({
   layout: 'server',
@@ -90,6 +76,15 @@ definePageMeta({
 })
 
 const { config } = await useGuildConfig()
+const topCommands = getSlashCommandsByModule('Leaderboards')
+
+const visibleTopCommands = computed(() =>
+  topCommands.filter((cmd) => {
+    if (cmd.topScope === 'day') return Boolean(config.value?.top?.day)
+    if (cmd.topScope === 'week') return Boolean(config.value?.top?.week)
+    return true
+  })
+)
 
 const toggleTop = (enabled) => {
   config.value.top = enabled

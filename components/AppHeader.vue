@@ -23,6 +23,13 @@
       <nav class="hidden md:flex items-center gap-1">
         <M3Button
           variant="text"
+          to="/support/commands"
+          :class="isOverHero ? '!text-on-primary-container' : ''"
+        >
+          Commands
+        </M3Button>
+        <M3Button
+          variant="text"
           to="/support"
           :class="isOverHero ? '!text-on-primary-container' : ''"
         >

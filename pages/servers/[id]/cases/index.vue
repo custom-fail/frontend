@@ -11,34 +11,12 @@
 
         <div class="flex flex-col gap-2.5">
           <SlashCommandCard
-            name="case details"
-            description="Shows detailed information about a specific case number."
-            :options="['number']"
-            v-model="config.enabled_commands.case_details"
-          />
-          <SlashCommandCard
-            name="case edit"
-            description="Updates the reason of an existing moderation case."
-            :options="['number', 'reason']"
-            v-model="config.enabled_commands.case_edit"
-          />
-          <SlashCommandCard
-            name="case last"
-            description="Displays the most recent punishment a member has received."
-            :options="['member']"
-            v-model="config.enabled_commands.case_last"
-          />
-          <SlashCommandCard
-            name="case list"
-            description="Lists paginated punishment history for a member, filterable by type."
-            :options="['member', 'page?', 'type?']"
-            v-model="config.enabled_commands.case_list"
-          />
-          <SlashCommandCard
-            name="case remove"
-            description="Deletes a case from a member's moderation history."
-            :options="['number']"
-            v-model="config.enabled_commands.case_remove"
+            v-for="cmd in caseCommands"
+            :key="cmd.key"
+            :name="cmd.name"
+            :description="cmd.description"
+            :options="formatCommandOptions(cmd.args)"
+            v-model="config.enabled_commands[cmd.key]"
           />
         </div>
       </M3Card>
@@ -50,6 +28,7 @@
 import M3Card from '~/components/m3/M3Card.vue'
 import SlashCommandCard from '~/components/discord/SlashCommandCard.vue'
 import { useGuildConfig } from '~/composables/confguration'
+import { getSlashCommandsByModule, formatCommandOptions } from '~/composables/commands'
 
 definePageMeta({
   layout: 'server',
@@ -57,4 +36,5 @@ definePageMeta({
 })
 
 const { config } = await useGuildConfig()
+const caseCommands = getSlashCommandsByModule('Cases')
 </script>

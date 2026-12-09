@@ -11,42 +11,12 @@
 
         <div class="flex flex-col gap-2.5">
           <SlashCommandCard
-            v-if="[1, 2].includes(config.moderation.mute_mode)"
-            name="timeout"
-            description="Temporarily times out a member using Discord's native timeout."
-            :options="['member', 'duration', 'reason']"
-            v-model="config.enabled_commands.timeout"
-          />
-          <SlashCommandCard
-            v-if="[1, 3].includes(config.moderation.mute_mode)"
-            name="mute"
-            description="Assigns the configured mute role to a member."
-            :options="['member', 'duration?', 'reason?']"
-            v-model="config.enabled_commands.mute"
-          />
-          <SlashCommandCard
-            name="warn"
-            description="Issues an official warning and records a moderation case."
-            :options="['member', 'reason?']"
-            v-model="config.enabled_commands.warn"
-          />
-          <SlashCommandCard
-            name="kick"
-            description="Kicks a member from the server with an optional reason."
-            :options="['member', 'reason?']"
-            v-model="config.enabled_commands.kick"
-          />
-          <SlashCommandCard
-            name="ban"
-            description="Bans a member permanently or for a specified duration."
-            :options="['member', 'duration?', 'reason?']"
-            v-model="config.enabled_commands.ban"
-          />
-          <SlashCommandCard
-            name="clear"
-            description="Bulk deletes up to 600 messages with optional author or content filter."
-            :options="['amount', 'author?', 'filter?']"
-            v-model="config.enabled_commands.clear"
+            v-for="cmd in visibleModerationCommands"
+            :key="cmd.key"
+            :name="cmd.name"
+            :description="cmd.description"
+            :options="formatCommandOptions(cmd.args)"
+            v-model="config.enabled_commands[cmd.key]"
           />
         </div>
       </M3Card>
@@ -152,6 +122,7 @@ import M3TextField from '~/components/m3/M3TextField.vue'
 import M3Icon from '~/components/m3/M3Icon.vue'
 import SlashCommandCard from '~/components/discord/SlashCommandCard.vue'
 import { useGuildConfig } from '~/composables/confguration'
+import { getSlashCommandsByModule, formatCommandOptions } from '~/composables/commands'
 
 definePageMeta({
   layout: 'server',
@@ -159,6 +130,14 @@ definePageMeta({
 })
 
 const { config, guildInfo } = await useGuildConfig()
+
+const moderationCommands = getSlashCommandsByModule('Moderation')
+
+const visibleModerationCommands = computed(() =>
+  moderationCommands.filter(
+    (cmd) => !cmd.muteModes || cmd.muteModes.includes(config.value?.moderation?.mute_mode)
+  )
+)
 
 const muteModes = [
   { label: 'Depends on command', value: 1 },
