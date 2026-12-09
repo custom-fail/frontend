@@ -226,31 +226,14 @@
       </main>
     </div>
 
-    <transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="translate-y-4 opacity-0"
-      enter-to-class="translate-y-0 opacity-100"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="translate-y-0 opacity-100"
-      leave-to-class="translate-y-4 opacity-0"
-    >
-      <div
-        v-if="!isSaved"
-        class="fixed bottom-5 right-5 left-5 lg:left-[300px] z-40 max-w-xl mx-auto"
-      >
-        <div class="rounded bg-inverse-surface text-inverse-on-surface m3-elevation-3 px-4 py-3 flex items-center justify-between gap-4">
-          <span class="text-sm">You have unsaved configuration changes.</span>
-          <button
-            type="button"
-            :disabled="isSaving"
-            @click="save"
-            class="text-sm font-medium text-inverse-primary hover:underline shrink-0 cursor-pointer disabled:opacity-50"
-          >
-            {{ isSaving ? 'Saving...' : 'Save changes' }}
-          </button>
-        </div>
-      </div>
-    </transition>
+    <ServerSaveBar
+      :is-saved="isSaved"
+      :is-saving="isSaving"
+      :pending-changes="pendingChanges"
+      :users="users"
+      :auth-user="authUser"
+      @save="save"
+    />
     <transition
       enter-active-class="transition duration-150 ease-out"
       enter-from-class="opacity-0"
@@ -293,6 +276,7 @@ import M3Icon from '~/components/m3/M3Icon.vue'
 import M3Button from '~/components/m3/M3Button.vue'
 import M3Card from '~/components/m3/M3Card.vue'
 import BotAvatar from '~/components/discord/BotAvatar.vue'
+import ServerSaveBar from '~/components/ServerSaveBar.vue'
 import { useGuildConfigSync, closeGuildConnection } from '~/composables/confguration'
 
 const route = useRoute()
@@ -312,6 +296,7 @@ const guildState = shallowRef(useGuildConfigSync())
 const config = computed(() => guildState.value.config.value)
 const guildInfo = computed(() => guildState.value.guildInfo.value)
 const users = computed(() => guildState.value.users.value || [])
+const pendingChanges = computed(() => guildState.value.pendingChanges.value || [])
 const isSaved = computed(() => guildState.value.isSaved.value)
 const isSynced = computed(() => guildState.value.isSynced.value)
 const isSaving = computed(() => guildState.value.isSaving.value)

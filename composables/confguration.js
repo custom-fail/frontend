@@ -71,6 +71,7 @@ const createGuildConnection = (guildID, wsBase) => {
         sessionId: null,
     })
     const users = ref([])
+    const pendingChanges = ref([])
     const isSaved = ref(true)
     const isSynced = ref(true)
     const isSyncing = ref(false)
@@ -84,9 +85,38 @@ const createGuildConnection = (guildID, wsBase) => {
     let isApplyingRemote = false
     let lastSnapshot = null
     let pendingPatches = []
+    let changeSeq = 0
     let resolveInitial = null
     let rejectInitial = null
     let initialSettled = false
+
+    const normalizeChangeEntry = (entry, currentSessionId) => {
+        if (!entry) return null
+        const ops = Array.isArray(entry.changes) ? entry.changes : Array.isArray(entry) ? entry : []
+        if (ops.length === 0) return null
+        const localUserId = localStorage.getItem('userId') || null
+        const entrySession = entry.session_id ?? entry.sessionId ?? null
+        const rawAuthor = entry.user ?? entry.author ?? null
+        const entryUserId =
+            entry.user_id ??
+            entry.userId ??
+            entry.author_id ??
+            entry.authorId ??
+            (rawAuthor && typeof rawAuthor === 'object' ? rawAuthor.id : null) ??
+            null
+        const isSelf = Boolean(
+            (entrySession && currentSessionId && entrySession === currentSessionId) ||
+            (entryUserId && localUserId && String(entryUserId) === String(localUserId))
+        )
+        return {
+            id: ++changeSeq,
+            userId: entryUserId ? String(entryUserId) : null,
+            sessionId: entrySession,
+            author: rawAuthor,
+            isSelf,
+            changes: cloneDeep(ops),
+        }
+    }
 
     const sendAction = (action, data = undefined) => {
         if (!activeSocket || activeSocket.readyState !== WebSocket.OPEN) return false
@@ -163,6 +193,9 @@ const createGuildConnection = (guildID, wsBase) => {
                 config.value = initial
                 lastSnapshot = cloneDeep(initial)
                 pendingPatches = []
+                pendingChanges.value = (changes || [])
+                    .map((entry) => normalizeChangeEntry(entry, session_id))
+                    .filter(Boolean)
                 isSaved.value = (changes?.length || 0) === 0
                 if (is_synced !== undefined) {
                     isSynced.value = Boolean(is_synced)
@@ -185,6 +218,17 @@ const createGuildConnection = (guildID, wsBase) => {
                             if (patch.length > 0) {
                                 isSaved.value = false
                                 pendingPatches.push(canonicalStringify(patch))
+                                pendingChanges.value = [
+                                    ...pendingChanges.value,
+                                    {
+                                        id: ++changeSeq,
+                                        userId: localStorage.getItem('userId') || null,
+                                        sessionId: guildInfo.value.sessionId,
+                                        author: null,
+                                        isSelf: true,
+                                        changes: cloneDeep(patch),
+                                    },
+                                ]
                                 sendAction('GuildConfigUpdate', patch)
                             }
                         },
@@ -226,6 +270,10 @@ const createGuildConnection = (guildID, wsBase) => {
                     applyPatch(updated, message.data.changes)
                     config.value = updated
                     lastSnapshot = cloneDeep(updated)
+                    const normalized = normalizeChangeEntry(message.data, guildInfo.value.sessionId)
+                    if (normalized) {
+                        pendingChanges.value = [...pendingChanges.value, normalized]
+                    }
                 }
                 isSaved.value = false
                 isApplyingRemote = false
@@ -235,6 +283,9 @@ const createGuildConnection = (guildID, wsBase) => {
                 config.value = updated
                 lastSnapshot = cloneDeep(updated)
                 pendingPatches = []
+                pendingChanges.value = (message.data.changes || [])
+                    .map((entry) => normalizeChangeEntry(entry, guildInfo.value.sessionId))
+                    .filter(Boolean)
                 isSaved.value = (message.data.changes?.length || 0) === 0
                 isSynced.value = Boolean(message.data.is_synced)
                 isSaving.value = false
@@ -295,6 +346,7 @@ const createGuildConnection = (guildID, wsBase) => {
         config,
         guildInfo,
         users,
+        pendingChanges,
         isSaved,
         isSynced,
         isSaving,
