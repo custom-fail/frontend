@@ -15,14 +15,14 @@
         aria-label="Custom bot avatar"
       >
         <path
-          d="M16 32L42 50L16 68"
+          d="M10 32L36 50L10 68"
           stroke="currentColor"
           stroke-width="11"
           stroke-linecap="round"
           stroke-linejoin="round"
         />
         <path
-          d="M84 32L58 50L84 68"
+          d="M90 32L64 50L90 68"
           stroke="currentColor"
           stroke-width="11"
           stroke-linecap="round"

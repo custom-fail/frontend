@@ -1,49 +1,68 @@
 <template>
   <div class="bg-surface text-on-surface scroll-smooth">
-    <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28 text-center flex flex-col items-center">
-      <BotAvatar size="hero" online shadow />
+    <section id="hero-section" class="relative overflow-hidden bg-[linear-gradient(180deg,_#fbe46b_0%,_#fce878_45%,_#f2d243_100%)]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-20 sm:pt-20 sm:pb-24 lg:py-40 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7 text-center lg:text-left flex flex-col items-center lg:items-start">
+          <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-normal tracking-tight leading-[1.12] text-on-primary-container">
+            Calm, fast moderation for your Discord server.
+          </h1>
 
-      <div class="mt-7 inline-flex items-center gap-2">
-        <span class="text-xl font-medium text-on-surface">Custom</span>
-        <span class="inline-flex items-center gap-0.5 bg-primary-container text-on-primary-container text-[11px] font-medium px-2 py-0.5 rounded uppercase tracking-wide">
-          <M3Icon name="check" size="xs" class="!w-3 !h-3" />
-          APP
-        </span>
-      </div>
+          <p class="mt-5 text-base sm:text-lg text-on-primary-container/75 leading-relaxed max-w-xl">
+            Slash commands, custom AutoMod rules, case history, and activity leaderboards — all configured live from one dashboard.
+          </p>
 
-      <h1 class="mt-4 text-4xl sm:text-5xl font-normal tracking-tight leading-[1.15] text-on-surface">
-        Calm, fast moderation for your Discord server.
-      </h1>
+          <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <M3Button variant="filled" size="lg" :href="getInviteUrl()" external class="!bg-on-primary-container !text-primary-container">
+              <template #icon><M3Icon name="add" size="sm" /></template>
+              Add to Discord
+            </M3Button>
 
-      <p class="mt-4 text-base text-on-surface-variant leading-relaxed max-w-xl">
-        Slash commands, custom AutoMod rules, case history, and activity leaderboards — all configured live from one dashboard.
-      </p>
+            <M3Button v-if="isAuthenticated" variant="outlined" size="lg" to="/servers" class="!bg-surface/85 !border-on-primary-container/20 !text-on-primary-container hover:!bg-surface">
+              <template #icon><M3Icon name="dashboard" size="sm" /></template>
+              Open Dashboard
+            </M3Button>
+            <M3Button v-else variant="outlined" size="lg" :href="getLoginUrl()" class="!bg-surface/85 !border-on-primary-container/20 !text-on-primary-container hover:!bg-surface">
+              <template #icon><M3Icon name="discord" size="sm" /></template>
+              Sign in with Discord
+            </M3Button>
+          </div>
 
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <M3Button variant="filled" size="lg" :href="getInviteUrl()" external>
-          <template #icon><M3Icon name="add" size="sm" /></template>
-          Add to Discord
-        </M3Button>
+          <div class="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-2">
+            <a
+              v-for="link in sectionLinks"
+              :key="link.href"
+              :href="link.href"
+              class="m3-state-layer inline-flex items-center h-8 px-3.5 rounded-lg border border-on-primary-container/15 bg-on-primary-container/8 text-xs font-medium text-on-primary-container hover:bg-on-primary-container/14 transition-colors"
+            >
+              {{ link.label }}
+            </a>
+          </div>
+        </div>
 
-        <M3Button v-if="isAuthenticated" variant="outlined" size="lg" to="/servers">
-          <template #icon><M3Icon name="dashboard" size="sm" /></template>
-          Open Dashboard
-        </M3Button>
-        <M3Button v-else variant="outlined" size="lg" :href="getLoginUrl()">
-          <template #icon><M3Icon name="discord" size="sm" /></template>
-          Sign in with Discord
-        </M3Button>
-      </div>
-
-      <div class="mt-12 flex flex-wrap items-center justify-center gap-2">
-        <a
-          v-for="link in sectionLinks"
-          :key="link.href"
-          :href="link.href"
-          class="m3-state-layer inline-flex items-center h-8 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors"
-        >
-          {{ link.label }}
-        </a>
+        <div class="lg:col-span-5 flex items-center justify-center order-first lg:order-last">
+          <svg
+            viewBox="0 0 100 100"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-28 h-28 sm:w-36 sm:h-36 lg:w-64 lg:h-64 text-on-primary-container select-none"
+            aria-label="Custom bot mark"
+          >
+            <path
+              d="M10 32L36 50L10 68"
+              stroke="currentColor"
+              stroke-width="11"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M90 32L64 50L90 68"
+              stroke="currentColor"
+              stroke-width="11"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
       </div>
     </section>
 
