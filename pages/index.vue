@@ -8,7 +8,7 @@
           </h1>
 
           <p class="mt-5 text-base sm:text-lg text-on-primary-container/75 leading-relaxed max-w-xl">
-            Slash commands, custom AutoMod rules, case history, and activity leaderboards — all configured live from one dashboard.
+            Slash commands, custom AutoMod rules, case history, and activity leaderboards — all configured from one dashboard.
           </p>
 
           <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3">
@@ -191,7 +191,7 @@
           Ready to add Custom to your server?
         </h2>
         <p class="text-sm text-on-surface-variant max-w-md">
-          Invite the bot and configure modules live with real-time WebSocket sync.
+          Invite the bot and configure moderation, AutoMod, cases, and leaderboards from one dashboard.
         </p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
           <M3Button variant="filled" size="lg" :href="getInviteUrl()" external>

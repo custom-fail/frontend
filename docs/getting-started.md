@@ -22,7 +22,7 @@ Sign in with your Discord account and open the [Servers](/servers) page. Servers
 
 ## 3. Save changes & sync commands
 
-Changes you make in the dashboard are synced live between collaborators over WebSocket:
+When you edit settings in the dashboard, make sure to save and sync your changes:
 
 - **Save changes**: When you edit settings, a snackbar appears at the bottom of the screen. Click **Save changes** to persist your edits to the database.
 - **Sync commands**: Whenever you enable or disable slash commands (or toggle context menus), click **Sync commands** in the top bar so Discord updates the slash commands in your server.
