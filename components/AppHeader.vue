@@ -30,11 +30,11 @@
         </M3Button>
         <M3Button
           variant="text"
-          :href="getInviteUrl()"
+          href="https://discord.gg/7HUDwwZjGt"
           external
           :class="isOverHero ? '!text-on-primary-container' : ''"
         >
-          Invite Bot
+          Support Server
         </M3Button>
       </nav>
 
@@ -104,7 +104,7 @@ import M3Button from '~/components/m3/M3Button.vue'
 import BotAvatar from '~/components/discord/BotAvatar.vue'
 
 const route = useRoute()
-const { getLoginUrl, getInviteUrl, getAvatarUrl } = useAuthHelpers()
+const { getLoginUrl, getAvatarUrl } = useAuthHelpers()
 const logout = useLogout()
 
 const auth = reactive({
