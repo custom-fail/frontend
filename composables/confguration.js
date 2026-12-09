@@ -374,9 +374,17 @@ const createGuildConnection = (guildID, wsBase) => {
     return state
 }
 
+const resolveGuildId = (route) => {
+    const paramId = route.params?.id
+    if (paramId && paramId !== 'undefined') return String(paramId)
+    const match = route.path?.match(/^\/servers\/([^/]+)/)
+    if (match?.[1] && !['undefined', 'setup'].includes(match[1])) return match[1]
+    return null
+}
+
 export const useGuildConfigSync = () => {
     const route = useRoute()
-    const guildID = route.params?.id
+    const guildID = resolveGuildId(route)
     const { wsBase } = useRuntimeConfig().public
 
     if (!guildID) {
@@ -392,7 +400,7 @@ export const useGuildConfigSync = () => {
 
 export const useGuildConfig = async () => {
     const route = useRoute()
-    const guildID = route.params?.id
+    const guildID = resolveGuildId(route)
     const { wsBase } = useRuntimeConfig().public
 
     if (!guildID) {

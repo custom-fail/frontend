@@ -49,13 +49,15 @@
         </div>
       </div>
 
-      <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+      <nav :class="['flex-1 overflow-y-auto px-3 py-2 space-y-5', navDisabled ? 'opacity-50 pointer-events-none select-none' : '']">
         <div class="space-y-0.5">
-          <NuxtLink
+          <component
+            :is="navDisabled ? 'div' : NuxtLink"
             v-for="item in mainNav"
             :key="item.id"
-            :to="item.to"
-            @click="isDrawerOpen = false"
+            :to="navDisabled ? undefined : item.to"
+            :aria-disabled="navDisabled || undefined"
+            @click="!navDisabled && (isDrawerOpen = false)"
             :class="[
               'm3-state-layer flex items-center h-9 px-3 rounded-lg text-sm font-medium transition-colors',
               isActive(item.id)
@@ -64,18 +66,20 @@
             ]"
           >
             <span>{{ item.name }}</span>
-          </NuxtLink>
+          </component>
         </div>
 
         <div class="space-y-0.5">
           <p class="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-on-surface-variant/80">
             Moderation
           </p>
-          <NuxtLink
+          <component
+            :is="navDisabled ? 'div' : NuxtLink"
             v-for="item in moderationNav"
             :key="item.id"
-            :to="item.to"
-            @click="isDrawerOpen = false"
+            :to="navDisabled ? undefined : item.to"
+            :aria-disabled="navDisabled || undefined"
+            @click="!navDisabled && (isDrawerOpen = false)"
             :class="[
               'm3-state-layer flex items-center justify-between gap-3 h-9 px-3 rounded-lg text-sm font-medium transition-colors',
               isActive(item.id)
@@ -88,18 +92,20 @@
               v-if="item.enabled !== undefined"
               :class="['w-1.5 h-1.5 rounded-full', item.enabled ? 'bg-tertiary' : 'bg-outline-variant']"
             />
-          </NuxtLink>
+          </component>
         </div>
 
         <div class="space-y-0.5">
           <p class="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-on-surface-variant/80">
             Activity
           </p>
-          <NuxtLink
+          <component
+            :is="navDisabled ? 'div' : NuxtLink"
             v-for="item in activityNav"
             :key="item.id"
-            :to="item.to"
-            @click="isDrawerOpen = false"
+            :to="navDisabled ? undefined : item.to"
+            :aria-disabled="navDisabled || undefined"
+            @click="!navDisabled && (isDrawerOpen = false)"
             :class="[
               'm3-state-layer flex items-center justify-between gap-3 h-9 px-3 rounded-lg text-sm font-medium transition-colors',
               isActive(item.id)
@@ -112,7 +118,7 @@
               v-if="item.enabled !== undefined"
               :class="['w-1.5 h-1.5 rounded-full', item.enabled ? 'bg-tertiary' : 'bg-outline-variant']"
             />
-          </NuxtLink>
+          </component>
         </div>
       </nav>
 
@@ -271,7 +277,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, watch, onMounted, onUnmounted } from 'vue'
+import { computed, ref, shallowRef, watch, onMounted, onUnmounted, resolveComponent } from 'vue'
 import M3Icon from '~/components/m3/M3Icon.vue'
 import M3Button from '~/components/m3/M3Button.vue'
 import M3Card from '~/components/m3/M3Card.vue'
@@ -279,6 +285,7 @@ import BotAvatar from '~/components/discord/BotAvatar.vue'
 import ServerSaveBar from '~/components/ServerSaveBar.vue'
 import { useGuildConfigSync, closeGuildConnection } from '~/composables/confguration'
 
+const NuxtLink = resolveComponent('NuxtLink')
 const route = useRoute()
 const { getGuildIconUrl, getAvatarUrl } = useAuthHelpers()
 const logout = useLogout()
@@ -318,16 +325,38 @@ onUnmounted(() => {
 watch(
   () => route.params.id,
   (newId, oldId) => {
-    if (newId && newId !== oldId) {
+    if (newId && newId !== 'undefined' && newId !== oldId) {
       guildState.value = useGuildConfigSync()
     }
   }
 )
 
-const guildId = computed(() => route.params.id)
+const extractGuildId = () => {
+  const paramId = route.params?.id
+  if (paramId && paramId !== 'undefined') return String(paramId)
+  const pathMatch = route.path.match(/^\/servers\/([^/]+)/)
+  if (pathMatch?.[1] && !['undefined', 'setup'].includes(pathMatch[1])) {
+    return pathMatch[1]
+  }
+  if (config.value?.guild_id) return String(config.value.guild_id)
+  return ''
+}
+
+const lastValidGuildId = ref(extractGuildId())
+
+const guildId = computed(() => {
+  const current = extractGuildId()
+  if (current) {
+    lastValidGuildId.value = current
+    return current
+  }
+  return lastValidGuildId.value
+})
+
+const navDisabled = computed(() => !isReady.value || !guildId.value)
 
 const guildName = computed(() => {
-  return guildInfo.value?.oauth2?.name || guildInfo.value?.cached?.name || `Server ${guildId.value}`
+  return guildInfo.value?.oauth2?.name || guildInfo.value?.cached?.name || (guildId.value ? `Server ${guildId.value}` : 'Server')
 })
 
 const guildIconUrl = computed(() => {
