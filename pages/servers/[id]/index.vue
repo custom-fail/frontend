@@ -1,87 +1,135 @@
 <template>
-  <Container>
-    <disclosure as="div" :defaultOpen="true"
-                v-for="section in data" v-slot="{ open }">
-      <div class="flex justify-between">
-        <span class="text-[26px] text-white">{{ section.name }}</span>
-        <disclosure-button>
-          <ChevronUp
-              :class="!open ? 'transform rotate-180' : ''"
-              class="w-7 h-7 text-white right-0 transform transition-transform duration-300"
-          />
-        </disclosure-button>
+  <div class="space-y-6">
+    <M3Card variant="elevated" padding="lg" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-medium text-on-surface">
+            {{ guildInfo?.oauth2?.name || guildInfo?.cached?.name || 'Server Dashboard' }}
+          </h2>
+          <M3Badge v-if="config?.premium" tone="warning">Premium</M3Badge>
+        </div>
+        <p class="text-xs font-mono text-on-surface-variant">
+          Guild ID: {{ config?.guild_id }}
+        </p>
       </div>
-      <transition
-          enter-active-class="transition duration-100 ease-out"
-          enter-from-class="transform scale-95 opacity-0"
-          enter-to-class="transform scale-100 opacity-100"
-          leave-active-class="transition duration-75 ease-out"
-          leave-from-class="transform scale-100 opacity-100"
-          leave-to-class="transform scale-95 opacity-0"
-      >
-        <disclosure-panel>
-          <Separator />
-          <div class="plugins-list">
-            <NuxtLink v-for="plugin in section
-            .plugins" :to="`/servers/${$route.params.id}/${plugin.to}`">
-              <div class="bg-visible rounded p-[20px] m-[5px] hover:bg-hover hover:cursor-pointer">
-                <img class="h-[50px] mb-[10px]" :src="plugin.icon" alt="">
-                <span class="text-white text-[18px] mb-[5px]">{{ plugin.name }}</span><br>
-                <span class="text-[#9b9d9f] text-[14px]">{{ plugin.description }}</span>
-              </div>
-            </NuxtLink>
+
+      <M3Button :variant="isSynced ? 'outlined' : 'filled'" size="sm" :loading="isSyncing" @click="syncCommands">
+        <template #icon><M3Icon :name="isSynced ? 'check' : 'sync'" size="sm" /></template>
+        {{ isSynced ? 'Commands synced' : 'Sync slash commands' }}
+      </M3Button>
+    </M3Card>
+
+    <div class="space-y-3">
+      <h3 class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Moderation</h3>
+      <div class="grid md:grid-cols-2 gap-4">
+        <M3Card
+          v-for="mod in moderationModules"
+          :key="mod.to"
+          :to="`/servers/${route.params.id}/${mod.to}`"
+          variant="outlined"
+          padding="lg"
+          interactive
+          class="flex items-start justify-between gap-4"
+        >
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <h4 class="font-medium text-base text-on-surface">{{ mod.name }}</h4>
+              <M3Badge :tone="mod.enabled ? 'success' : 'neutral'">
+                {{ mod.enabled ? 'Enabled' : 'Off' }}
+              </M3Badge>
+            </div>
+            <p class="text-sm text-on-surface-variant leading-relaxed">
+              {{ mod.description }}
+            </p>
           </div>
-        </disclosure-panel>
-      </transition>
-    </disclosure>
-  </Container>
+          <M3Icon name="chevron-right" size="md" class="text-on-surface-variant shrink-0 mt-0.5" />
+        </M3Card>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <h3 class="text-xs font-medium uppercase tracking-wider text-on-surface-variant">Activity</h3>
+      <div class="grid md:grid-cols-2 gap-4">
+        <M3Card
+          v-for="mod in activityModules"
+          :key="mod.to"
+          :to="`/servers/${route.params.id}/${mod.to}`"
+          variant="outlined"
+          padding="lg"
+          interactive
+          class="flex items-start justify-between gap-4"
+        >
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <h4 class="font-medium text-base text-on-surface">{{ mod.name }}</h4>
+              <M3Badge :tone="mod.enabled ? 'success' : 'neutral'">
+                {{ mod.enabled ? 'Enabled' : 'Off' }}
+              </M3Badge>
+            </div>
+            <p class="text-sm text-on-surface-variant leading-relaxed">
+              {{ mod.description }}
+            </p>
+          </div>
+          <M3Icon name="chevron-right" size="md" class="text-on-surface-variant shrink-0 mt-0.5" />
+        </M3Card>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { Disclosure, DisclosureButton, DisclosurePanel } from "@headlessui/vue";
-import ChevronUp from "../../../components/icons/ChevronUp";
-import Separator from "../../../components/content/Separator"
-import Container from "../../../components/content/Container";
+import { computed } from 'vue'
+import M3Card from '~/components/m3/M3Card.vue'
+import M3Button from '~/components/m3/M3Button.vue'
+import M3Badge from '~/components/m3/M3Badge.vue'
+import M3Icon from '~/components/m3/M3Icon.vue'
+import { useGuildConfig } from '~/composables/confguration'
 
 definePageMeta({
-  layout: "server"
-});
+  layout: 'server',
+  middleware: 'auth',
+})
 
-const data = [{
-  name: "Moderation",
-  plugins: [{
-    name: "Moderation",
-    description: "Manage executing moderation actions such a timeouts, bans and kicks",
-    icon: "/img/icons8-where-to-quest-100.png",
-    to: "moderation"
-  }, {
-    name: "Auto Moderation",
-    description: "Automate detecting suspicious behaviour of members on your server",
-    icon: "/img/icons8-security-configuration-100.png",
-    to: "automod"
-  }, {
-    name: "Cases",
-    description: "Save information about everything that moderators have done",
-    icon: "/img/icons8-card-security-100.png",
-    to: "cases"
-  }]
-}]
+const route = useRoute()
+const { config, guildInfo, isSynced, isSyncing, syncCommands } = await useGuildConfig()
+
+const moderationModules = computed(() => [
+  {
+    name: 'Moderation',
+    to: 'moderation',
+    enabled: Boolean(config.value?.moderation),
+    description: 'Configure /timeout, /mute, /kick, /ban, /warn, /clear, mute modes, and context menus.',
+  },
+  {
+    name: 'AutoMod',
+    to: 'automod',
+    enabled: Boolean(config.value?.moderation?.automod),
+    description: 'Build message filters, scam link protection, regex checks, and automatic actions.',
+  },
+  {
+    name: 'Cases',
+    to: 'cases',
+    enabled: Boolean(
+      config.value?.enabled_commands?.case_details ||
+      config.value?.enabled_commands?.case_list ||
+      config.value?.enabled_commands?.case_last
+    ),
+    description: 'Manage /case slash subcommands for viewing, editing, and removing moderation history.',
+  },
+])
+
+const activityModules = computed(() => [
+  {
+    name: 'Levels',
+    to: 'levels',
+    enabled: Boolean(config.value?.levels),
+    description: 'Configure XP per message range and gain cooldowns.',
+  },
+  {
+    name: 'Leaderboards',
+    to: 'top',
+    enabled: Boolean(config.value?.top),
+    description: 'Enable daily and weekly rankings, webhook summaries, and /top commands.',
+  },
+])
 </script>
-
-<style>
-.plugins-list {
-  @apply grid
-}
-
-@media (min-width: 768px) {
-  .plugins-list {
-    @apply grid-cols-2
-  }
-}
-
-@media (min-width: 1300px) {
-  .plugins-list {
-    @apply grid-cols-3
-  }
-}
-</style>

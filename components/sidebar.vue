@@ -3,7 +3,6 @@
     <div class="mt-[15px] mb-[10px]">
       <CustomName />
     </div>
-    <!-- <guilds-selector /> -->
     <div class="m-[2px] mt-[10px] text-[#8e9193]">
       <disclosure as="div" v-for="section in sections" v-slot="{ open }" :defaultOpen="true">
         <div class="mt-[15px]">
@@ -70,21 +69,6 @@ const sections = [{
       disabled: false,
       selected: true
     },
-    // {
-    //   icon: "/img/account_circle_white_24dp.svg",
-    //   name: "Custom Bot",
-    //   id: "custom-bot",
-    //   premium: false,
-    //   disabled: false,
-    //   selected: false
-    // }, {
-    //   icon: "/img/admin_panel_settings_white_24dp.svg",
-    //   name: "Settings",
-    //   id: "options",
-    //   premium: false,
-    //   disabled: false,
-    //   selected: false
-    // }
       ]
 }, {
   name: "MODERATION",

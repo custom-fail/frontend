@@ -27,7 +27,6 @@ const images = [
 }
 .lm {
   z-index: 0;
-  /*height: calc(100vh - (80px + 1px + 40px));*/
   opacity: 0.5;
 }
 

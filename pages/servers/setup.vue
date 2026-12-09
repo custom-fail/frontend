@@ -48,10 +48,6 @@
           </div>
 
         </div>
-<!--        <div>-->
-<!--          <button @click="step++" class="m-[5px]">Next</button>-->
-<!--          <button @click="step=0">Reset</button>-->
-<!--        </div>-->
       </div>
     </div>
   </div>
@@ -88,7 +84,6 @@ const check = () => {
 
 check()
 watch(guildID, check)
-
 
 </script>
 

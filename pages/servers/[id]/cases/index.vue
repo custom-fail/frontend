@@ -1,36 +1,60 @@
 <template>
   <ModerationEnabledGate>
-    <Container>
-      <div class="flex justify-between align-middle">
-        <div class="place-items-center inherit">
-          <span>Show cases in selected servers</span>
+    <div class="space-y-6">
+      <M3Card variant="outlined" padding="lg" class="space-y-4">
+        <div>
+          <h2 class="text-lg font-medium text-on-surface">Case management commands</h2>
+          <p class="text-xs text-on-surface-variant mt-0.5">
+            Subcommands grouped under <code class="text-primary">/case</code> for inspecting and editing moderation history.
+          </p>
         </div>
-        <NuxtLink href="cases/list">
-          <button class="rounded h-[50px] w-[230px] bg-secondary">View cases</button>
-        </NuxtLink>
-      </div>
-    </Container>
-    <CommandsContainer>
-      <Command name="case details" description="Shows detailed information about a case" :options="['number']" v-model="config.enabled_commands.case_details" />
-      <Command name="case edit" description="Edit case reason" :options="['number', 'reason']" v-model="config.enabled_commands.case_edit" />
-      <Command name="case last" description="Last punishment this user has received" :options="['member']" v-model="config.enabled_commands.case_last" />
-      <Command name="case list" description="Shows history of user's punishment" :options="['member', 'page', 'type']" v-model="config.enabled_commands.case_list" />
-      <Command name="case remove" description="Removes a case from user's history" :options="['number']" v-model="config.enabled_commands.case_remove" />
-    </CommandsContainer>
-    <container>
-<!--      Save messages: <Switch :enabled="enabled" />-->
-    </container>
+
+        <div class="flex flex-col gap-2.5">
+          <SlashCommandCard
+            name="case details"
+            description="Shows detailed information about a specific case number."
+            :options="['number']"
+            v-model="config.enabled_commands.case_details"
+          />
+          <SlashCommandCard
+            name="case edit"
+            description="Updates the reason of an existing moderation case."
+            :options="['number', 'reason']"
+            v-model="config.enabled_commands.case_edit"
+          />
+          <SlashCommandCard
+            name="case last"
+            description="Displays the most recent punishment a member has received."
+            :options="['member']"
+            v-model="config.enabled_commands.case_last"
+          />
+          <SlashCommandCard
+            name="case list"
+            description="Lists paginated punishment history for a member, filterable by type."
+            :options="['member', 'page?', 'type?']"
+            v-model="config.enabled_commands.case_list"
+          />
+          <SlashCommandCard
+            name="case remove"
+            description="Deletes a case from a member's moderation history."
+            :options="['number']"
+            v-model="config.enabled_commands.case_remove"
+          />
+        </div>
+      </M3Card>
+    </div>
   </ModerationEnabledGate>
 </template>
 
 <script setup>
-import Container from "../../../../components/content/Container";
-import {useGuildConfig} from "~/composables/confguration";
-
-const { config } = await useGuildConfig()
+import M3Card from '~/components/m3/M3Card.vue'
+import SlashCommandCard from '~/components/discord/SlashCommandCard.vue'
+import { useGuildConfig } from '~/composables/confguration'
 
 definePageMeta({
-  layout: "server",
-  middleware: ["auth"]
+  layout: 'server',
+  middleware: 'auth',
 })
+
+const { config } = await useGuildConfig()
 </script>

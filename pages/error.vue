@@ -1,22 +1,29 @@
 <template>
-  <nav class="inline fixed w-full" v-if="!authenticated">
-    <button class="h-[50px] bg-white mt-[20px] mr-[50px] rounded pl-[20px] pr-[20px] p-[10px] float-right" @click="() => { open(); listen(); }">Login</button>
-  </nav>
-  <div class="h-[100vh] w-full flex items-center justify-center">
-    <div class="text-center">
-      <img src="/img/cancel_white_24dp.svg" class="h-[200px] opacity-50">
-      <span class="justify-center text-gray-50">Missing permissions {{ authenticated }} {{ x }} {{ y }}</span>
-    </div>
-
+  <div class="min-h-screen bg-surface text-on-surface flex items-center justify-center p-4">
+    <M3Card variant="outlined" padding="lg" class="max-w-md w-full text-center space-y-4">
+      <div class="w-12 h-12 rounded-xl bg-error-container text-on-error-container mx-auto flex items-center justify-center">
+        <M3Icon name="warning" size="md" />
+      </div>
+      <h1 class="text-2xl font-normal text-on-surface">Access restricted</h1>
+      <p class="text-sm text-on-surface-variant">
+        You do not have permission to view this resource, or your session has expired.
+      </p>
+      <div class="flex justify-center gap-3 pt-2">
+        <M3Button variant="filled" :href="getLoginUrl()">Sign in with Discord</M3Button>
+        <M3Button variant="outlined" to="/">Home</M3Button>
+      </div>
+    </M3Card>
   </div>
 </template>
 
 <script setup>
-let { authenticated, x, y } = useAuth()
-const { listen } = useLoginControls()
-const { open } = useLoginPopup()
+import M3Card from '~/components/m3/M3Card.vue'
+import M3Button from '~/components/m3/M3Button.vue'
+import M3Icon from '~/components/m3/M3Icon.vue'
 
 definePageMeta({
-  layout: "none"
+  layout: 'none',
 })
+
+const { getLoginUrl } = useAuthHelpers()
 </script>

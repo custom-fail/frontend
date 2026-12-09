@@ -13,18 +13,15 @@ const props = defineProps({
     default: 3,
   },
 });
-// Options & Data
 const data = reactive({
   percent: 0,
   show: false,
   canSucceed: true,
 });
-// Local variables
 let _timer = null;
 let _throttle = null;
 let _cut;
 
-// Functions
 const clear = () => {
   _timer && clearInterval(_timer);
   _throttle && clearTimeout(_throttle);
@@ -75,7 +72,6 @@ const startTimer = () => {
   }, 100);
 };
 
-// Hooks
 const nuxtApp = useNuxtApp();
 
 nuxtApp.hook('page:start', start);

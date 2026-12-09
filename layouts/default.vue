@@ -1,8 +1,12 @@
 <template>
-  <div>
-    <MainNavbar />
-    <div class="w-full bg-background h-[calc(100vh-80px)]">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+    <AppHeader />
+    <main class="flex-1">
       <slot />
-    </div>
+    </main>
   </div>
 </template>
+
+<script setup>
+import AppHeader from '~/components/AppHeader.vue'
+</script>
