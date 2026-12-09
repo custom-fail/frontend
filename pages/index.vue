@@ -88,19 +88,7 @@
         </div>
 
         <div class="lg:col-span-7">
-          <DiscordEmbedPreview
-            command="timeout member:@Member duration:10m reason:Spamming links"
-            invoker="Moderator"
-            title="Case #142 • Timeout"
-            description="Member has been timed out and notified via Direct Message."
-            color="#d4b82c"
-            :fields="[
-              { name: 'User', value: '@Member (9888...0632)', inline: true },
-              { name: 'Duration', value: '10 minutes', inline: true },
-              { name: 'Reason', value: 'Spamming links', inline: false },
-            ]"
-            footer="Custom Moderation • Logged to #mod-logs"
-          />
+          <DiscordContextModalPreview />
         </div>
       </div>
     </section>
@@ -108,26 +96,16 @@
     <section id="automod" class="border-t border-outline-variant bg-surface">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div class="lg:col-span-7 order-2 lg:order-1">
-          <DiscordEmbedPreview
-            title="AutoMod Triggered • Scam Links"
-            description="Message was automatically deleted and logged."
-            color="#ba1a1a"
-            :fields="[
-              { name: 'Channel', value: '#general', inline: true },
-              { name: 'Action', value: 'Delete + Timeout (5m)', inline: true },
-              { name: 'Rule', value: 'Flagged Scam Link', inline: false },
-            ]"
-            footer="Custom AutoMod"
-          />
+          <DiscordAutoModPreview />
         </div>
 
         <div class="lg:col-span-5 order-1 lg:order-2 space-y-4">
           <p class="text-xs font-medium text-primary">AutoMod</p>
           <h2 class="text-3xl font-normal text-on-surface leading-tight">
-            Custom rules that catch spam before moderators do.
+            Custom rules with built-in Discord AutoMod integration.
           </h2>
           <p class="text-sm text-on-surface-variant leading-relaxed">
-            Start with one-click presets for scam links, invites, caps lock, and mass mentions — or build custom regex rules with channel whitelists, role ignores, and automatic timeouts.
+            Works alongside Discord's native AutoMod to log blocked messages and record moderation cases automatically. You can also build custom regex, scam link, invite, and caps filters with channel and role ignores.
           </p>
         </div>
       </div>
@@ -156,17 +134,17 @@
 
         <div class="lg:col-span-7">
           <DiscordEmbedPreview
-            command="case details number:42"
+            command="case details"
             invoker="Moderator"
-            title="Case #42 • Warn"
-            description="Issued to @Member by @Moderator"
-            color="#c9a800"
-            :fields="[
-              { name: 'Target', value: '@Member', inline: true },
-              { name: 'Moderator', value: '@Moderator', inline: true },
-              { name: 'Reason', value: 'Repeated off-topic messages', inline: false },
+            timestamp="23:50"
+            authorName="moderator 494386855974928386"
+            color="#7c7767"
+            :lines="[
+              { label: 'Member', value: '@Member', mention: true },
+              { label: 'Action', value: 'Warn' },
+              { label: 'Reason', value: 'Repeated off-topic messages' },
             ]"
-            footer="Use /case edit number:42 to update this reason"
+            footer="Case #42 • Today at 23:50"
           />
         </div>
       </div>
@@ -176,27 +154,31 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div class="lg:col-span-7 order-2 lg:order-1">
           <DiscordEmbedPreview
-            command="top week all"
-            invoker="CommunityMember"
-            title="Weekly Activity Leaderboard"
-            description="Top active members in this server over the last 7 days."
+            command="top week me"
+            invoker="Alex"
+            timestamp="Today at 12:15"
+            title="Top of the week for Alex"
             color="#3f6836"
-            :fields="[
-              { name: '#1 @Alex', value: '14,820 XP', inline: true },
-              { name: '#2 @Sam', value: '11,405 XP', inline: true },
-              { name: '#3 @Jordan', value: '9,110 XP', inline: false },
-            ]"
-            footer="Use /top week me to check your rank"
+            :description="[
+              'You are **4** with **412** messages',
+              '',
+              'You need **268** messages to be **1**',
+              'You need **128** messages to be **2**',
+              'You need **48** messages to be **3**',
+              '',
+              '**48** messages to beat next user',
+              '**35** messages for user before (to you)',
+            ].join('\n')"
           />
         </div>
 
         <div class="lg:col-span-5 order-1 lg:order-2 space-y-4">
-          <p class="text-xs font-medium text-primary">Activity &amp; Top</p>
+          <p class="text-xs font-medium text-primary">Activity</p>
           <h2 class="text-3xl font-normal text-on-surface leading-tight">
             Reward active members with daily and weekly leaderboards.
           </h2>
           <p class="text-sm text-on-surface-variant leading-relaxed">
-            Configure XP per message, cooldowns, and optional webhook recaps. Members can check server rankings anytime with <code class="text-primary">/top day</code> and <code class="text-primary">/top week</code>.
+            Track daily and weekly message leaderboards with optional webhook recaps. Members can check server rankings and their own progress anytime with <code class="text-primary">/top day</code> and <code class="text-primary">/top week</code>.
           </p>
         </div>
       </div>
@@ -254,6 +236,8 @@ import M3Button from '~/components/m3/M3Button.vue'
 import M3Icon from '~/components/m3/M3Icon.vue'
 import BotAvatar from '~/components/discord/BotAvatar.vue'
 import DiscordEmbedPreview from '~/components/discord/DiscordEmbedPreview.vue'
+import DiscordContextModalPreview from '~/components/discord/DiscordContextModalPreview.vue'
+import DiscordAutoModPreview from '~/components/discord/DiscordAutoModPreview.vue'
 
 definePageMeta({
   layout: 'main',
@@ -266,7 +250,7 @@ const sectionLinks = [
   { label: 'Moderation', href: '#moderation' },
   { label: 'AutoMod', href: '#automod' },
   { label: 'Cases', href: '#cases' },
-  { label: 'Activity & Top', href: '#activity' },
+  { label: 'Activity', href: '#activity' },
 ]
 
 onMounted(async () => {
