@@ -237,6 +237,7 @@
       :is-saving="isSaving"
       :pending-changes="pendingChanges"
       :users="users"
+      :users-data="usersData"
       :auth-user="authUser"
       @save="save"
     />
@@ -303,6 +304,7 @@ const guildState = shallowRef(useGuildConfigSync())
 const config = computed(() => guildState.value.config.value)
 const guildInfo = computed(() => guildState.value.guildInfo.value)
 const users = computed(() => guildState.value.users.value || [])
+const usersData = computed(() => guildState.value.usersData.value || {})
 const pendingChanges = computed(() => guildState.value.pendingChanges.value || [])
 const isSaved = computed(() => guildState.value.isSaved.value)
 const isSynced = computed(() => guildState.value.isSynced.value)

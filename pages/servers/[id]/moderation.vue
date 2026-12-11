@@ -33,41 +33,37 @@
 
         <div
           v-if="[1, 3].includes(config.moderation.mute_mode)"
-          class="grid sm:grid-cols-2 gap-4 pt-2"
+          class="pt-2 max-w-md"
         >
-          <M3TextField
+          <M3SearchableSelect
             v-model="muteRoleInput"
-            label="Mute role ID"
-            placeholder="e.g. 988840106938990632"
-            hint="Discord Role ID assigned when /mute is used."
+            :options="roleOptions"
+            label="Mute role"
+            placeholder="Select a role..."
+            search-placeholder="Search roles or enter ID..."
+            hint="Discord role assigned when /mute is used."
+            empty-text="No matching roles."
+            show-color-dot
+            fallback-prefix="@"
           />
-
-          <div v-if="cachedRoles.length > 0" class="flex flex-col gap-1">
-            <label class="text-xs font-medium text-on-surface-variant">
-              Cached server roles
-            </label>
-            <select
-              v-model="muteRoleInput"
-              class="h-11 rounded border border-outline bg-surface-container-lowest px-3.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-            >
-              <option value="">None</option>
-              <option v-for="roleId in cachedRoles" :key="roleId" :value="roleId">
-                Role {{ roleId }}
-              </option>
-            </select>
-          </div>
         </div>
       </M3Card>
 
       <M3Card variant="outlined" padding="lg" class="space-y-4">
         <h2 class="text-lg font-medium text-on-surface">Logging &amp; integrations</h2>
 
-        <M3TextField
-          v-model="logsChannelInput"
-          label="Moderation logs channel ID"
-          placeholder="e.g. 988845764925067424"
-          hint="Leave empty to disable moderation log embeds."
-        />
+        <div class="max-w-md">
+          <M3SearchableSelect
+            v-model="logsChannelInput"
+            :options="channelOptions"
+            label="Moderation logs channel"
+            placeholder="Select a channel..."
+            search-placeholder="Search channels or enter ID..."
+            hint="Leave empty to disable moderation log embeds."
+            empty-text="No matching channels."
+            fallback-prefix="#"
+          />
+        </div>
 
         <div class="divide-y divide-outline-variant">
           <div class="py-3.5 flex items-center justify-between gap-4">
@@ -118,11 +114,12 @@ import M3Card from '~/components/m3/M3Card.vue'
 import M3Badge from '~/components/m3/M3Badge.vue'
 import M3Switch from '~/components/m3/M3Switch.vue'
 import M3SegmentedButton from '~/components/m3/M3SegmentedButton.vue'
-import M3TextField from '~/components/m3/M3TextField.vue'
+import M3SearchableSelect from '~/components/m3/M3SearchableSelect.vue'
 import M3Icon from '~/components/m3/M3Icon.vue'
 import SlashCommandCard from '~/components/discord/SlashCommandCard.vue'
 import { useGuildConfig } from '~/composables/confguration'
 import { getSlashCommandsByModule, formatCommandOptions } from '~/composables/commands'
+import { buildRoleOptions, buildChannelOptions } from '~/composables/guildResources'
 
 definePageMeta({
   layout: 'server',
@@ -145,22 +142,30 @@ const muteModes = [
   { label: 'Mute role', value: 3 },
 ]
 
-const cachedRoles = computed(() => guildInfo.value?.cached?.roles || [])
+const roleOptions = computed(() =>
+  buildRoleOptions(guildInfo.value?.cached?.roles, config.value?.guild_id)
+)
+
+const channelOptions = computed(() =>
+  buildChannelOptions(guildInfo.value?.cached?.channels, {
+    rulesChannelId: guildInfo.value?.cached?.rules_channel_id,
+  })
+)
 
 const muteRoleInput = computed({
-  get: () => config.value?.moderation?.mute_role || '',
+  get: () => config.value?.moderation?.mute_role || null,
   set: (val) => {
     if (config.value?.moderation) {
-      config.value.moderation.mute_role = val?.trim() ? val.trim() : null
+      config.value.moderation.mute_role = val && String(val).trim() ? String(val).trim() : null
     }
   },
 })
 
 const logsChannelInput = computed({
-  get: () => config.value?.moderation?.logs_channel || '',
+  get: () => config.value?.moderation?.logs_channel || null,
   set: (val) => {
     if (config.value?.moderation) {
-      config.value.moderation.logs_channel = val?.trim() ? val.trim() : null
+      config.value.moderation.logs_channel = val && String(val).trim() ? String(val).trim() : null
     }
   },
 })

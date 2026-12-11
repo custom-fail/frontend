@@ -14,12 +14,18 @@
       <template v-if="config.moderation.automod">
         <M3Card variant="outlined" padding="lg" class="space-y-4">
           <h3 class="text-base font-medium text-on-surface">General settings</h3>
-          <M3TextField
-            v-model="automodLogsChannel"
-            label="AutoMod logs channel ID"
-            placeholder="e.g. 988845764925067424"
-            hint="Channel where AutoMod alerts and deleted message logs are sent."
-          />
+          <div class="max-w-md">
+            <M3SearchableSelect
+              v-model="automodLogsChannel"
+              :options="channelOptions"
+              label="AutoMod logs channel"
+              placeholder="Select a channel..."
+              search-placeholder="Search channels or enter ID..."
+              hint="Channel where AutoMod alerts and deleted message logs are sent."
+              empty-text="No matching channels."
+              fallback-prefix="#"
+            />
+          </div>
 
           <div class="pt-4 border-t border-outline-variant space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -51,27 +57,39 @@
                 </div>
               </div>
 
-              <div class="grid sm:grid-cols-3 gap-4">
-                <M3TextField
-                  :modelValue="(config.moderation.automod.ignore.channels || []).join(', ')"
-                  @update:modelValue="(v) => updateIdList('channels', v)"
-                  label="Channel IDs"
-                  placeholder="123456, 789012"
-                  hint="Comma-separated IDs"
+              <div class="grid sm:grid-cols-2 gap-4">
+                <M3SearchableSelect
+                  v-model="config.moderation.automod.ignore.channels"
+                  :options="channelOptions"
+                  multiple
+                  label="Channels"
+                  placeholder="Select channels..."
+                  search-placeholder="Search channels or enter ID..."
+                  hint="Channels affected by the mode above."
+                  empty-text="No matching channels."
+                  fallback-prefix="#"
                 />
-                <M3TextField
-                  :modelValue="(config.moderation.automod.ignore.roles || []).join(', ')"
-                  @update:modelValue="(v) => updateIdList('roles', v)"
-                  label="Ignored role IDs"
-                  placeholder="123456, 789012"
-                  hint="Comma-separated IDs"
+                <M3SearchableSelect
+                  v-model="config.moderation.automod.ignore.roles"
+                  :options="roleOptions"
+                  multiple
+                  label="Ignored roles"
+                  placeholder="Select roles..."
+                  search-placeholder="Search roles or enter ID..."
+                  hint="Members with these roles bypass AutoMod."
+                  empty-text="No matching roles."
+                  show-color-dot
+                  fallback-prefix="@"
                 />
+              </div>
+
+              <div class="max-w-md">
                 <M3TextField
                   :modelValue="(config.moderation.automod.ignore.users || []).join(', ')"
                   @update:modelValue="(v) => updateIdList('users', v)"
                   label="Ignored user IDs"
                   placeholder="123456, 789012"
-                  hint="Comma-separated IDs"
+                  hint="Comma-separated Discord user IDs"
                 />
               </div>
             </div>
@@ -170,8 +188,10 @@ import M3Badge from '~/components/m3/M3Badge.vue'
 import M3Switch from '~/components/m3/M3Switch.vue'
 import M3TextField from '~/components/m3/M3TextField.vue'
 import M3SegmentedButton from '~/components/m3/M3SegmentedButton.vue'
+import M3SearchableSelect from '~/components/m3/M3SearchableSelect.vue'
 import M3Icon from '~/components/m3/M3Icon.vue'
 import { useGuildConfig } from '~/composables/confguration'
+import { buildRoleOptions, buildChannelOptions } from '~/composables/guildResources'
 
 definePageMeta({
   layout: 'server',
@@ -179,7 +199,17 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { config } = await useGuildConfig()
+const { config, guildInfo } = await useGuildConfig()
+
+const roleOptions = computed(() =>
+  buildRoleOptions(guildInfo.value?.cached?.roles, config.value?.guild_id)
+)
+
+const channelOptions = computed(() =>
+  buildChannelOptions(guildInfo.value?.cached?.channels, {
+    rulesChannelId: guildInfo.value?.cached?.rules_channel_id,
+  })
+)
 
 const toggleAutomod = (enabled) => {
   config.value.moderation.automod = enabled
@@ -193,10 +223,10 @@ const toggleAutomod = (enabled) => {
 }
 
 const automodLogsChannel = computed({
-  get: () => config.value?.moderation?.automod?.logs_channel || '',
+  get: () => config.value?.moderation?.automod?.logs_channel || null,
   set: (val) => {
     if (config.value?.moderation?.automod) {
-      config.value.moderation.automod.logs_channel = val?.trim() ? val.trim() : null
+      config.value.moderation.automod.logs_channel = val && String(val).trim() ? String(val).trim() : null
     }
   },
 })

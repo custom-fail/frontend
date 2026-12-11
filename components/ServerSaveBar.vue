@@ -140,6 +140,7 @@ const props = defineProps({
   isSaving: { type: Boolean, default: false },
   pendingChanges: { type: Array, default: () => [] },
   users: { type: Array, default: () => [] },
+  usersData: { type: Object, default: () => ({}) },
   authUser: { type: Object, default: null },
 })
 
@@ -244,26 +245,29 @@ const formatValue = (op, path, value) => {
 }
 
 const resolveAuthor = (entry) => {
+  const fromUsersData = entry.userId ? props.usersData?.[String(entry.userId)] : null
+
   if (entry.isSelf) {
-    const name = props.authUser?.global_name || props.authUser?.username || 'You'
+    const info = fromUsersData || props.authUser
+    const name = info?.global_name || info?.username || 'You'
     return {
-      name: props.authUser ? `${name} (You)` : 'You',
+      name: info ? `${name} (You)` : 'You',
       shortName: 'You',
-      avatarUrl: props.authUser ? getAvatarUrl(props.authUser) : null,
+      avatarUrl: info ? getAvatarUrl(info) : null,
       initial: (name[0] || 'Y').toUpperCase(),
     }
   }
 
-  let matchedUser = null
-  if (entry.author && typeof entry.author === 'object') {
+  let matchedUser = fromUsersData || null
+  if (!matchedUser && entry.author && typeof entry.author === 'object') {
     matchedUser = entry.author
-  } else if (entry.userId) {
+  } else if (!matchedUser && entry.userId) {
     matchedUser = props.users.find((u) => {
       const candidate = u?.user || u
       return String(candidate?.id || u?.user_id || '') === String(entry.userId)
     })
     if (matchedUser?.user) matchedUser = matchedUser.user
-  } else if (entry.sessionId) {
+  } else if (!matchedUser && entry.sessionId) {
     matchedUser = props.users.find(
       (u) => (u?.session_id || u?.sessionId) === entry.sessionId
     )

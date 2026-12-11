@@ -71,6 +71,7 @@ const createGuildConnection = (guildID, wsBase) => {
         sessionId: null,
     })
     const users = ref([])
+    const usersData = ref({})
     const pendingChanges = ref([])
     const isSaved = ref(true)
     const isSynced = ref(true)
@@ -179,7 +180,7 @@ const createGuildConnection = (guildID, wsBase) => {
             }
 
             if (message.action === 'Initialization') {
-                const { oauth2, cached, session_id, saved_config, changes, users: initUsers, is_synced } = message.data
+                const { oauth2, cached, session_id, saved_config, changes, users: initUsers, users_data: initUsersData, is_synced } = message.data
 
                 guildInfo.value = {
                     oauth2,
@@ -187,6 +188,7 @@ const createGuildConnection = (guildID, wsBase) => {
                     sessionId: session_id,
                 }
                 users.value = initUsers || []
+                usersData.value = initUsersData || {}
 
                 isApplyingRemote = true
                 const initial = calculateConfig(changes, saved_config)
@@ -291,7 +293,14 @@ const createGuildConnection = (guildID, wsBase) => {
                 isSaving.value = false
                 isApplyingRemote = false
             } else if (message.action === 'OverwriteUsers') {
-                users.value = message.data || []
+                if (Array.isArray(message.data)) {
+                    users.value = message.data
+                } else if (message.data && typeof message.data === 'object') {
+                    users.value = message.data.users || []
+                    if (message.data.users_data) {
+                        usersData.value = message.data.users_data
+                    }
+                }
             } else if (message.action === 'OverwriteIsSynced') {
                 isSynced.value = Boolean(message.data)
                 isSyncing.value = false
@@ -346,6 +355,7 @@ const createGuildConnection = (guildID, wsBase) => {
         config,
         guildInfo,
         users,
+        usersData,
         pendingChanges,
         isSaved,
         isSynced,
