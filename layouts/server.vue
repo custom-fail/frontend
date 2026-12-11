@@ -176,14 +176,11 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-          <div
-            v-if="users.length > 0"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface-variant"
-            title="Active editors connected to this server"
-          >
-            <M3Icon name="group" size="sm" class="text-primary" />
-            <span>{{ users.length }} active</span>
-          </div>
+          <ActiveEditorsMenu
+            :users="users"
+            :users-data="usersData"
+            :auth-user="authUser"
+          />
 
           <M3Button
             :variant="isSynced ? 'outlined' : 'filled'"
@@ -283,6 +280,7 @@ import M3Icon from '~/components/m3/M3Icon.vue'
 import M3Button from '~/components/m3/M3Button.vue'
 import M3Card from '~/components/m3/M3Card.vue'
 import BotAvatar from '~/components/discord/BotAvatar.vue'
+import ActiveEditorsMenu from '~/components/ActiveEditorsMenu.vue'
 import ServerSaveBar from '~/components/ServerSaveBar.vue'
 import { useGuildConfigSync, closeGuildConnection } from '~/composables/confguration'
 
