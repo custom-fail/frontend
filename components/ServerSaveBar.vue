@@ -160,7 +160,6 @@ const FIELD_LABELS = {
   moderation: 'Moderation',
   automod: 'AutoMod',
   enabled_commands: 'Commands',
-  levels: 'Levels',
   top: 'Leaderboards',
   mute_mode: 'Mute behavior',
   mute_role: 'Mute role',
@@ -176,9 +175,6 @@ const FIELD_LABELS = {
   channels_ignore_mode: 'Channel mode',
   check_on_edit: 'Check on edit',
   webhook_url: 'Webhook URL',
-  cooldown: 'Cooldown',
-  min_xp: 'Min XP',
-  max_xp: 'Max XP',
   day: 'Daily leaderboard',
   week: 'Weekly leaderboard',
 }

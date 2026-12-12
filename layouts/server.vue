@@ -413,12 +413,6 @@ const moderationNav = computed(() => [
 
 const activityNav = computed(() => [
   {
-    id: 'levels',
-    name: 'Levels',
-    to: `/servers/${guildId.value}/levels`,
-    enabled: Boolean(config.value?.levels),
-  },
-  {
     id: 'top',
     name: 'Leaderboards',
     to: `/servers/${guildId.value}/top`,
@@ -436,7 +430,6 @@ const currentSectionTitle = computed(() => {
   if (route.path.includes('/moderation')) return 'Moderation'
   if (route.path.includes('/automod')) return 'AutoMod'
   if (route.path.includes('/cases')) return 'Cases'
-  if (route.path.includes('/levels')) return 'Levels'
   if (route.path.includes('/top')) return 'Leaderboards'
   return 'Overview'
 })

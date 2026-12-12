@@ -6,7 +6,7 @@
         <div class="space-y-1.5">
           <h1 class="text-2xl sm:text-3xl font-normal text-on-surface">Custom Documentation</h1>
           <p class="text-sm text-on-surface-variant max-w-lg leading-relaxed">
-            Learn how to invite Custom, configure Moderation, AutoMod, Cases, Levels, and Leaderboards, and sync slash commands with Discord.
+            Learn how to invite Custom, configure Moderation, AutoMod, Cases, and Leaderboards, and sync slash commands with Discord.
           </p>
         </div>
       </div>

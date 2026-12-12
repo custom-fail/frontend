@@ -120,16 +120,10 @@ const moderationModules = computed(() => [
 
 const activityModules = computed(() => [
   {
-    name: 'Levels',
-    to: 'levels',
-    enabled: Boolean(config.value?.levels),
-    description: 'Configure XP per message range and gain cooldowns.',
-  },
-  {
     name: 'Leaderboards',
     to: 'top',
     enabled: Boolean(config.value?.top),
-    description: 'Enable daily and weekly rankings, webhook summaries, and /top commands.',
+    description: 'Track daily and weekly message leaderboards, send periodic webhook summaries, and enable /top day and /top week.',
   },
 ])
 </script>

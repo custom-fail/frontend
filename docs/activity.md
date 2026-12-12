@@ -1,29 +1,30 @@
 ---
-title: Levels & Leaderboards
-description: Configure XP per message, cooldowns, daily/weekly leaderboards, and /top commands.
+title: Leaderboards
+description: Track daily and weekly message counts, send regular webhook summaries, and configure /top commands.
 section: Activity
 sectionOrder: 3
 order: 1
 ---
 
-# Levels & Leaderboards
+# Leaderboards
 
-Custom includes two separate activity modules in the dashboard sidebar: **Levels** and **Leaderboards**.
+The **Leaderboards** module counts messages sent by server members to build daily and weekly activity rankings, and can automatically post regular summary messages via webhook.
 
-## Levels (XP)
+## Configuration
 
-Enable **XP & leveling** under **Levels** to reward active chat participation:
+Enable **Top leaderboards** under **Leaderboards** in your server dashboard:
 
-- **Min XP per message** (`0–255`): Minimum random XP awarded.
-- **Max XP per message** (`0–255`): Maximum random XP awarded.
-- **Cooldown (seconds)**: Minimum time between XP awards for the same member to prevent spam farming.
+- **Daily leaderboard**: Counts messages per day and enables `/top day all` and `/top day me`.
+- **Weekly leaderboard**: Counts messages per week and enables `/top week all` and `/top week me`.
+- **Leaderboard webhook URL**: Optional Discord webhook URL where Custom posts regular leaderboard summary messages.
 
-## Leaderboards (Top)
+## Slash commands
 
-Enable **Top leaderboards** under **Leaderboards** to track daily and weekly rankings:
+| Command | Description |
+| --- | --- |
+| `/top day all` | Shows the top 3 most active members for today. |
+| `/top day me` | Shows your current rank and message count for today. |
+| `/top week all` | Shows the top 3 most active members for this week. |
+| `/top week me` | Shows your current rank and message count for this week. |
 
-- **Daily leaderboard**: Enables `/top day all` and `/top day me`.
-- **Weekly leaderboard**: Enables `/top week all` and `/top week me`.
-- **Leaderboard webhook URL**: Optional Discord webhook URL where Custom posts periodic leaderboard recaps.
-
-> **Note:** Make sure to toggle the `/top` slash commands you want on the **Leaderboards** page and click **Sync commands** after saving.
+> **Note:** Toggle the `/top` slash commands you want on the **Leaderboards** page, save your changes, and click **Sync commands** so Discord reflects the update.
