@@ -14,17 +14,10 @@ The **Leaderboards** module counts messages sent by server members to build dail
 
 Enable **Top leaderboards** under **Leaderboards** in your server dashboard:
 
-- **Daily leaderboard**: Counts messages per day and enables `/top day all` and `/top day me`.
-- **Weekly leaderboard**: Counts messages per week and enables `/top week all` and `/top week me`.
+- **Daily leaderboard**: Counts messages per day and enables daily `/top` commands.
+- **Weekly leaderboard**: Counts messages per week and enables weekly `/top` commands.
 - **Leaderboard webhook URL**: Optional Discord webhook URL where Custom posts regular leaderboard summary messages.
 
-## Slash commands
-
-| Command | Description |
-| --- | --- |
-| `/top day all` | Shows the top 3 most active members for today. |
-| `/top day me` | Shows your current rank and message count for today. |
-| `/top week all` | Shows the top 3 most active members for this week. |
-| `/top week me` | Shows your current rank and message count for this week. |
+See [Commands & Context Menus](/support/commands) for the full list of `/top` commands and default permissions.
 
 > **Note:** Toggle the `/top` slash commands you want on the **Leaderboards** page, save your changes, and click **Sync commands** so Discord reflects the update.

@@ -1,27 +1,16 @@
 ---
-title: Commands & Permissions
+title: Command Permissions
 description: How slash command registration, visibility, and Discord role overrides work.
 section: Getting Started
 sectionOrder: 1
 order: 2
 ---
 
-# Commands & Permissions
+# Command Permissions
 
 Custom registers **guild-scoped slash commands** tailored to your server's configuration. Disabled commands are not registered at all, keeping your Discord command picker clean.
 
-## Default Discord permissions
-
-Each moderation command requires the matching Discord permission by default:
-
-| Command | Default Permission |
-| --- | --- |
-| `/timeout`, `/mute`, `/warn` | Moderate Members |
-| `/kick` | Kick Members |
-| `/ban` | Ban Members |
-| `/clear` | Manage Messages |
-| `/case ...` | Moderate Members |
-| `/top ...` | Everyone |
+Each command ships with sensible default Discord permissions — see the [Commands & Context Menus](/support/commands) reference for the default permission of every command.
 
 ## Customizing role & channel access
 

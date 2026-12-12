@@ -60,34 +60,6 @@
         </div>
       </section>
     </div>
-
-    <M3Card v-if="!search.trim()" variant="outlined" padding="lg" class="space-y-4">
-      <div>
-        <h2 class="text-base font-medium text-on-surface">Quick command reference</h2>
-        <p class="text-xs text-on-surface-variant mt-0.5">
-          All guild slash commands supported by Custom. Enable or disable each one in your server dashboard.
-        </p>
-      </div>
-
-      <div class="overflow-x-auto border border-outline-variant rounded-xl">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr class="bg-surface-container-low border-b border-outline-variant text-on-surface">
-              <th class="py-2.5 px-4 font-medium">Command</th>
-              <th class="py-2.5 px-4 font-medium">Module</th>
-              <th class="py-2.5 px-4 font-medium">Description</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-outline-variant bg-surface-container-lowest">
-            <tr v-for="cmd in commandRef" :key="cmd.name">
-              <td class="py-2.5 px-4 font-mono text-on-primary-container whitespace-nowrap">/{{ cmd.name }}</td>
-              <td class="py-2.5 px-4 text-on-surface-variant whitespace-nowrap">{{ cmd.module }}</td>
-              <td class="py-2.5 px-4 text-on-surface-variant">{{ cmd.description }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </M3Card>
   </div>
 </template>
 
@@ -130,15 +102,4 @@ const filteredSections = computed(() => {
 const totalMatched = computed(() =>
   filteredSections.value.reduce((acc, s) => acc + s.pages.length, 0)
 )
-
-const commandRef = [
-  { name: 'timeout', module: 'Moderation', description: 'Times out a member for a specified duration.' },
-  { name: 'mute', module: 'Moderation', description: 'Assigns the server mute role to a member.' },
-  { name: 'warn', module: 'Moderation', description: 'Issues a warning and logs a moderation case.' },
-  { name: 'kick', module: 'Moderation', description: 'Kicks a member from the server.' },
-  { name: 'ban', module: 'Moderation', description: 'Bans a member permanently or temporarily.' },
-  { name: 'clear', module: 'Moderation', description: 'Deletes up to 600 messages with optional filters.' },
-  { name: 'case details / edit / last / list / remove', module: 'Cases', description: 'Inspect, edit, or delete moderation cases.' },
-  { name: 'top day / week (all | me)', module: 'Leaderboards', description: 'Shows top active members or your rank.' },
-]
 </script>

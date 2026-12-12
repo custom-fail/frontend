@@ -10,16 +10,6 @@ order: 3
 
 Every moderation action executed through Custom creates a numbered **case** stored for your server.
 
-## Available subcommands
+All case history subcommands are grouped under `/case` and can be toggled individually under **Cases** in your server dashboard. After making changes, save and click **Sync commands** so Discord reflects the update.
 
-All case commands are grouped under `/case`:
-
-| Subcommand | Options | Description |
-| --- | --- | --- |
-| `/case details` | `number` | Shows full details for a specific case number. |
-| `/case edit` | `number`, `reason` | Updates the reason text on an existing case (up to 512 chars). |
-| `/case last` | `member` | Displays the most recent punishment a member received. |
-| `/case list` | `member`, `page?`, `type?` | Lists paginated punishment history (`mutes`, `warns`, `kicks`, `bans`). |
-| `/case remove` | `number` | Removes a case from a member's history. |
-
-Enable or disable individual subcommands under **Cases** in your server dashboard, then save and sync commands.
+See [Commands & Context Menus](/support/commands) for the full list of `/case` subcommands, arguments, and default permissions.
